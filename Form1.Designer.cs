@@ -36,7 +36,7 @@
             refreshButton = new Button();
             enableButton = new Button();
             disableButton = new Button();
-            featuresListBox = new ListBox();
+            listPanel = new Panel();
             SuspendLayout();
             // 
             // closeButton
@@ -112,7 +112,7 @@
             refreshButton.BackgroundImageLayout = ImageLayout.None;
             refreshButton.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             refreshButton.ForeColor = Color.Transparent;
-            refreshButton.Location = new Point(32, 123);
+            refreshButton.Location = new Point(3, 101);
             refreshButton.Name = "refreshButton";
             refreshButton.Size = new Size(135, 35);
             refreshButton.TabIndex = 5;
@@ -126,7 +126,7 @@
             enableButton.BackgroundImageLayout = ImageLayout.None;
             enableButton.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             enableButton.ForeColor = Color.Transparent;
-            enableButton.Location = new Point(173, 123);
+            enableButton.Location = new Point(144, 101);
             enableButton.Name = "enableButton";
             enableButton.Size = new Size(135, 35);
             enableButton.TabIndex = 6;
@@ -140,7 +140,7 @@
             disableButton.BackgroundImageLayout = ImageLayout.None;
             disableButton.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             disableButton.ForeColor = Color.Transparent;
-            disableButton.Location = new Point(314, 123);
+            disableButton.Location = new Point(285, 101);
             disableButton.Name = "disableButton";
             disableButton.Size = new Size(135, 35);
             disableButton.TabIndex = 7;
@@ -148,23 +148,21 @@
             disableButton.UseVisualStyleBackColor = false;
             disableButton.Click += DisableButton_Click;
             // 
-            // featuresListBox
+            // listPanel
             // 
-            featuresListBox.BackColor = Color.Black;
-            featuresListBox.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 204);
-            featuresListBox.ForeColor = Color.White;
-            featuresListBox.FormattingEnabled = true;
-            featuresListBox.Location = new Point(32, 164);
-            featuresListBox.Name = "featuresListBox";
-            featuresListBox.Size = new Size(417, 254);
-            featuresListBox.TabIndex = 8;
+            listPanel.BackColor = Color.Black;
+            listPanel.ForeColor = Color.White;
+            listPanel.Location = new Point(3, 142);
+            listPanel.Name = "listPanel";
+            listPanel.Size = new Size(793, 267);
+            listPanel.TabIndex = 8;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
-            Controls.Add(featuresListBox);
+            Controls.Add(listPanel);
             Controls.Add(disableButton);
             Controls.Add(enableButton);
             Controls.Add(refreshButton);
@@ -191,6 +189,6 @@
         private Button refreshButton;
         private Button enableButton;
         private Button disableButton;
-        private ListBox featuresListBox;
+        private Panel listPanel;
     }
 }

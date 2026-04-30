@@ -1,11 +1,16 @@
 // Form1.cs - Обновленная версия с GUI для ViveTool
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace WinFormsApp1
 {
     public partial class Form1 : Form
     {
+        private ListBox featuresListBox;
+        private Label featuresCountLabel;
+        private Label statusLabel;
+        private Label footerLabel;
         // Данные о фичах
         private List<ViveFeature> features = new List<ViveFeature>();
         private List<ViveFeature> filteredFeatures = new List<ViveFeature>();
@@ -13,13 +18,78 @@ namespace WinFormsApp1
         public Form1()
         {
             InitializeComponent();
-            featuresListBox.DrawItem += FeaturesListBox_DrawItem;
-            featuresListBox.MeasureItem += (s, e) => e.ItemHeight = 30;
+            SetupModernUI();
             this.BackColor = Color.FromArgb(32, 32, 32);
             EnableAcrylicBlur(this, this.BackColor, 120);
             this.SetStyle(ControlStyles.SupportsTransparentBackColor |
                           ControlStyles.OptimizedDoubleBuffer |
                           ControlStyles.AllPaintingInWmPaint, true);
+        }
+
+        private void SetupModernUI()
+        {
+            // Список фич
+            var listHeader = new Label
+            {
+                Text = "Available Features",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                ForeColor = Color.White,
+                Location = new Point(15, 5),
+                AutoSize = true,
+                BackColor = Color.Transparent
+            };
+
+            featuresCountLabel = new Label
+            {
+                Text = "0 features",
+                Font = new Font("Segoe UI", 9),
+                ForeColor = Color.FromArgb(150, 150, 170),
+                Location = new Point(180, 9),
+                AutoSize = true,
+                BackColor = Color.Transparent
+            };
+
+            featuresListBox = new ListBox
+            {
+                Location = new Point(0, 35),
+                Size = new Size(this.Width, this.Height - 220),
+                BackColor = Color.Black,
+                ForeColor = Color.White,
+                BorderStyle = BorderStyle.None,
+                Font = new Font("Consolas", 10),
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = 30,
+                SelectionMode = SelectionMode.MultiExtended
+            };
+            featuresListBox.DrawItem += FeaturesListBox_DrawItem;
+            featuresListBox.MeasureItem += (s, e) => e.ItemHeight = 30;
+            
+            // Статус бар
+            statusLabel = new Label
+            {
+                Dock = DockStyle.Bottom,
+                Height = 35,
+                BackColor = Color.Black,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9),
+                Text = " Ready",
+                Padding = new Padding(10, 8, 0, 0)
+            };
+            this.Controls.AddRange(new Control[] { statusLabel});
+
+            // Футер
+            footerLabel = new Label
+            {
+                Text = "© ViveTool GUI | Click on features to select | Use Ctrl for multiple selection",
+                Dock = DockStyle.Bottom,
+                Height = 25,
+                BackColor = Color.FromArgb(20, 20, 30),
+                ForeColor = Color.FromArgb(100, 100, 120),
+                Font = new Font("Segoe UI", 8),
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            listPanel.Controls.AddRange(new Control[] { listHeader, featuresCountLabel, featuresListBox });
         }
 
         private void FilterFeatures()
@@ -31,14 +101,29 @@ namespace WinFormsApp1
 
         private void FeaturesListBox_DrawItem(object sender, DrawItemEventArgs e)
         {
-            if (e.Index < 0 || e.Index >= filteredFeatures.Count) return;
+            if (e.Index < 0 || e.Index >= features.Count) return;
 
-            var feature = filteredFeatures[e.Index];
-            e.DrawBackground();
+            var feature = features[e.Index];
+
+            // Определяем цвет фона в зависимости от состояния
+            Color bgColor;
+            if ((e.State & DrawItemState.Selected) == DrawItemState.Selected)
+            {
+                // Выбранный элемент - синий фон
+                bgColor = Color.FromArgb(0, 120, 215);
+            }
+            else
+            {
+                // Обычный элемент - черный (прозрачный)
+                bgColor = Color.Black;
+            }
+
+            // Заливаем фон
+            using (var bgBrush = new SolidBrush(bgColor))
+                e.Graphics.FillRectangle(bgBrush, e.Bounds);
+
 
             bool isSelected = featuresListBox.SelectedIndices.Contains(e.Index);
-            var bgColor = isSelected ? Color.FromArgb(65, 65, 85) :
-                         (feature.IsEnabled ? Color.FromArgb(35, 70, 45) : Color.FromArgb(45, 45, 55));
 
             using (var brush = new SolidBrush(bgColor))
                 e.Graphics.FillRectangle(brush, e.Bounds);
@@ -48,21 +133,23 @@ namespace WinFormsApp1
             var descRect = new Rectangle(e.Bounds.X + 380, e.Bounds.Y + 5, e.Bounds.Width - 20, 20);
 
             using (var idFont = new Font("Consolas", 12, FontStyle.Bold))
-            using (var nameFont = new Font("Segoe UI", 12))
-            using (var descFont = new Font("Segoe UI", 12))
+            using (var nameFont = new Font("Segoe UI", 12, FontStyle.Bold))
+            using (var descFont = new Font("Segoe UI", 12, FontStyle.Bold))
             {
-                e.Graphics.DrawString(feature.Id.ToString(), idFont, Brushes.Gold, idRect);
+                e.Graphics.DrawString(feature.Id.ToString(), idFont, Brushes.White, idRect);
                 e.Graphics.DrawString(feature.Name, nameFont, Brushes.White, nameRect);
                 e.Graphics.DrawString(feature.Description, descFont, Brushes.White, descRect);
             }
 
-            var statusText = feature.IsEnabled ? "✓ ENABLED" : "0 DISABLED";
-            var statusColor = feature.IsEnabled ? Brushes.LightGreen : Brushes.White;
+            var statusText = feature.IsEnabled ? "✓" : "✗";
+            var statusColor = feature.IsEnabled ? Brushes.LightGreen : Brushes.LightPink;
             var statusSize = e.Graphics.MeasureString(statusText, new Font("Segoe UI", 12, FontStyle.Bold));
             var statusRect = new Rectangle(e.Bounds.Right - (int)statusSize.Width - 15, e.Bounds.Y + 10, (int)statusSize.Width, 20);
             e.Graphics.DrawString(statusText, new Font("Segoe UI", 8, FontStyle.Bold), statusColor, statusRect);
 
-            e.DrawFocusRectangle();
+            // Рисуем рамку фокуса (только для выбранного элемента)
+            if ((e.State & DrawItemState.Focus) == DrawItemState.Focus)
+                e.DrawFocusRectangle();
         }
 
         private async void viveToolPathBox_Click(object sender, EventArgs e)
@@ -120,7 +207,7 @@ namespace WinFormsApp1
 
         private async Task ExecuteOnSelectedFeatures(Action<ViveFeature> action, string actionName)
         {
-
+            statusLabel.Text = $" {actionName} features...";
             await Task.Run(() =>
             {
                 foreach (ViveFeature feature in featuresListBox.SelectedItems)
@@ -133,6 +220,8 @@ namespace WinFormsApp1
                     Thread.Sleep(100);
                 }
             });
+            statusLabel.Text = $" Completed {actionName} features";
+            UpdateStatus($"{actionName.Substring(0, 1).ToUpper() + actionName.Substring(1)} completed.", true);
             FilterFeatures();
         }
 
@@ -140,9 +229,11 @@ namespace WinFormsApp1
         {
             if (!File.Exists(viveToolPathBox.Text))
             {
+                statusLabel.Text = " ViVeTool.exe not found. Please select correct path.";
                 return;
             }
 
+            statusLabel.Text = " Loading features...";
 
             await Task.Run(async () =>
             {
@@ -153,8 +244,28 @@ namespace WinFormsApp1
                 {
                     features = featureList;
                     FilterFeatures();
+                    statusLabel.Text = $" Loaded {features.Count} features";
                 }));
             });
+        }
+
+        private void UpdateStatus(string message, bool isSuccess = true)
+        {
+            if (statusLabel.InvokeRequired)
+            {
+                statusLabel.Invoke(new Action(() => UpdateStatus(message, isSuccess)));
+                return;
+            }
+
+            statusLabel.Text = $" {(isSuccess ? "✓" : "✗")} {message}";
+            statusLabel.ForeColor = isSuccess ? Color.FromArgb(100, 200, 100) : Color.FromArgb(200, 100, 100);
+
+            var timer = new System.Windows.Forms.Timer { Interval = 3000 };
+            timer.Tick += (s, e) => {
+                statusLabel.ForeColor = Color.FromArgb(150, 150, 170);
+                timer.Stop();
+            };
+            timer.Start();
         }
 
         private async Task<string> ExecuteCommand(string arguments)

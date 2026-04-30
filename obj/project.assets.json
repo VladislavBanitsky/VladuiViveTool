@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\VladislavBanitsky\\source\\repos\\WinFormsApp1\\WinFormsApp1.csproj",
+      "projectUniqueName": "C:\\Users\\VladislavBanitsky\\source\\repos\\VladuiViveTool\\WinFormsApp1.csproj",
       "projectName": "WinFormsApp1",
-      "projectPath": "C:\\Users\\VladislavBanitsky\\source\\repos\\WinFormsApp1\\WinFormsApp1.csproj",
+      "projectPath": "C:\\Users\\VladislavBanitsky\\source\\repos\\VladuiViveTool\\WinFormsApp1.csproj",
       "packagesPath": "C:\\Users\\VladislavBanitsky\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\VladislavBanitsky\\source\\repos\\WinFormsApp1\\obj\\",
+      "outputPath": "C:\\Users\\VladislavBanitsky\\source\\repos\\VladuiViveTool\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\VladislavBanitsky\\AppData\\Roaming\\NuGet\\NuGet.Config",
