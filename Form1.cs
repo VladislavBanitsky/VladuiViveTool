@@ -1,7 +1,6 @@
 // Form1.cs - Обновленная версия с GUI для ViveTool
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace WinFormsApp1
 {
@@ -10,10 +9,8 @@ namespace WinFormsApp1
         private ListBox featuresListBox;
         private Label featuresCountLabel;
         private Label statusLabel;
-        private Label footerLabel;
         // Данные о фичах
         private List<ViveFeature> features = new List<ViveFeature>();
-        private List<ViveFeature> filteredFeatures = new List<ViveFeature>();
 
         public Form1()
         {
@@ -63,7 +60,7 @@ namespace WinFormsApp1
             };
             featuresListBox.DrawItem += FeaturesListBox_DrawItem;
             featuresListBox.MeasureItem += (s, e) => e.ItemHeight = 30;
-            
+
             // Статус бар
             statusLabel = new Label
             {
@@ -75,19 +72,7 @@ namespace WinFormsApp1
                 Text = " Ready",
                 Padding = new Padding(10, 8, 0, 0)
             };
-            this.Controls.AddRange(new Control[] { statusLabel});
-
-            // Футер
-            footerLabel = new Label
-            {
-                Text = "© ViveTool GUI | Click on features to select | Use Ctrl for multiple selection",
-                Dock = DockStyle.Bottom,
-                Height = 25,
-                BackColor = Color.FromArgb(20, 20, 30),
-                ForeColor = Color.FromArgb(100, 100, 120),
-                Font = new Font("Segoe UI", 8),
-                TextAlign = ContentAlignment.MiddleCenter
-            };
+            this.Controls.AddRange(new Control[] { statusLabel });
 
             listPanel.Controls.AddRange(new Control[] { listHeader, featuresCountLabel, featuresListBox });
         }
@@ -97,6 +82,7 @@ namespace WinFormsApp1
             featuresListBox.DataSource = null;
             featuresListBox.DataSource = features;
             featuresListBox.DisplayMember = "Name";
+            UpdateFeaturesCount();
         }
 
         private void FeaturesListBox_DrawItem(object sender, DrawItemEventArgs e)
@@ -130,7 +116,6 @@ namespace WinFormsApp1
 
             var idRect = new Rectangle(e.Bounds.X + 10, e.Bounds.Y + 5, 100, 20);
             var nameRect = new Rectangle(e.Bounds.X + 120, e.Bounds.Y + 5, 300, 20);
-            var descRect = new Rectangle(e.Bounds.X + 380, e.Bounds.Y + 5, e.Bounds.Width - 20, 20);
 
             using (var idFont = new Font("Consolas", 12, FontStyle.Bold))
             using (var nameFont = new Font("Segoe UI", 12, FontStyle.Bold))
@@ -138,7 +123,6 @@ namespace WinFormsApp1
             {
                 e.Graphics.DrawString(feature.Id.ToString(), idFont, Brushes.White, idRect);
                 e.Graphics.DrawString(feature.Name, nameFont, Brushes.White, nameRect);
-                e.Graphics.DrawString(feature.Description, descFont, Brushes.White, descRect);
             }
 
             var statusText = feature.IsEnabled ? "✓" : "✗";
@@ -244,9 +228,18 @@ namespace WinFormsApp1
                 {
                     features = featureList;
                     FilterFeatures();
+                    UpdateFeaturesCount();
                     statusLabel.Text = $" Loaded {features.Count} features";
                 }));
             });
+        }
+
+        private void UpdateFeaturesCount()
+        {
+            if (featuresCountLabel != null)
+            {
+                featuresCountLabel.Text = $"{features.Count} features";
+            }
         }
 
         private void UpdateStatus(string message, bool isSuccess = true)
@@ -300,26 +293,48 @@ namespace WinFormsApp1
             var features = new List<ViveFeature>();
             var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
-            foreach (var line in lines)
+            for (int i = 0; i < lines.Length; i++)
             {
-                // Пример парсинга вывода ViveTool
-                var match = System.Text.RegularExpressions.Regex.Match(line,
-                    @"(\d+)\s*:\s*(.+?)\s*\[(Enabled|Disabled)\]");
+                var line = lines[i];
 
-                if (match.Success)
+                // Ищем строку с ID: [12345678] (FeatureName)
+                var idMatch = System.Text.RegularExpressions.Regex.Match(line,
+                    @"\[(\d+)\]\s*\(([^)]+)\)");
+
+                if (idMatch.Success)
                 {
-                    features.Add(new ViveFeature
+                    var feature = new ViveFeature
                     {
-                        Id = int.Parse(match.Groups[1].Value),
-                        Name = match.Groups[2].Value.Trim(),
-                        IsEnabled = match.Groups[3].Value == "Enabled"
-                    });
+                        Id = int.Parse(idMatch.Groups[1].Value),
+                        Name = idMatch.Groups[2].Value.Trim(),
+                        Description = "",
+                        IsEnabled = false
+                    };
+
+                    // Ищем состояние в следующих строках
+                    for (int j = i + 1; j < Math.Min(i + 5, lines.Length); j++)
+                    {
+                        var stateMatch = System.Text.RegularExpressions.Regex.Match(lines[j],
+                            @"State\s*:\s*(Enabled|Disabled)");
+
+                        if (stateMatch.Success)
+                        {
+                            feature.IsEnabled = stateMatch.Groups[1].Value == "Enabled";
+                            break;
+                        }
+
+                        // Если встретили новую фичу, прекращаем поиск
+                        if (System.Text.RegularExpressions.Regex.IsMatch(lines[j], @"\[\d+\]\s*\("))
+                            break;
+                    }
+
+                    features.Add(feature);
                 }
             }
 
+            // Если фичи не найдены, используем демо-данные
             if (features.Count == 0)
             {
-                // Добавляем демо-данные для тестирования
                 features.AddRange(GetDemoFeatures());
             }
 
@@ -369,9 +384,6 @@ namespace WinFormsApp1
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            this.MouseDown += Form_MouseDown;
-            this.MouseDown += Form_MouseDown;
-            this.MouseDown += Form_MouseDown;
             this.MouseDown += Form_MouseDown;
         }
 
