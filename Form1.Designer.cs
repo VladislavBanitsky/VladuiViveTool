@@ -1,6 +1,6 @@
 ﻿namespace WinFormsApp1
 {
-    partial class Form1
+    partial class VladuiViveTool
     {
         /// <summary>
         ///  Required designer variable.
@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(VladuiViveTool));
             closeButton = new Button();
             minimizeButton = new Button();
             label1 = new Label();
@@ -157,7 +158,7 @@
             listPanel.Size = new Size(793, 267);
             listPanel.TabIndex = 8;
             // 
-            // Form1
+            // VladuiViveTool
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -172,9 +173,10 @@
             Controls.Add(closeButton);
             Controls.Add(label1);
             FormBorderStyle = FormBorderStyle.None;
-            Name = "Form1";
+            Icon = (Icon)resources.GetObject("$this.Icon");
+            Name = "VladuiViveTool";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Form1";
+            Text = "VladuiViveTool";
             ResumeLayout(false);
             PerformLayout();
         }
